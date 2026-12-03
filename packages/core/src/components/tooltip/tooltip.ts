@@ -549,6 +549,7 @@ const tooltipPrimitive = /* @__PURE__ */ definePrimitive({
           sideOffset: "number",
           alignOffset: "number",
           collisionPadding: "number",
+          boundary: "value",
           container: "value",
           arrowPadding: "number",
           anchor: "string",

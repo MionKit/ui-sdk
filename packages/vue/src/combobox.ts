@@ -349,6 +349,7 @@ const ComboboxContent = withElement(
       sideOffset: Number,
       alignOffset: Number,
       collisionPadding: Number,
+      boundary: Object as PropType<Element | null>,
       arrowPadding: Number,
       anchor: [Object, String] as PropType<Anchor | string | null>,
       keepMounted: optionalBoolean,

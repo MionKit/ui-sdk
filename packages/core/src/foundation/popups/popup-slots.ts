@@ -195,6 +195,7 @@ function bindPopupContent(
               element("arrow")
             )
         : undefined,
+    boundary: () => contentProps(key).boundary,
     rendered: part && ((listener) => onProps(part, listener)),
     // Where focus goes once the popup and its children have bound. Hover content takes none.
     initialFocus:
@@ -291,6 +292,7 @@ function popupContent<State extends PopupState, Api extends PopupApi>(
       sideOffset: "number",
       alignOffset: "number",
       collisionPadding: "number",
+      boundary: "value",
       container: "value",
       arrowPadding: "number",
       anchor: "string",

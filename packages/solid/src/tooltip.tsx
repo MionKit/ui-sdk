@@ -141,6 +141,7 @@ function TooltipContent<Payload = unknown>(
     sideOffset: props.sideOffset,
     alignOffset: props.alignOffset,
     collisionPadding: props.collisionPadding,
+    boundary: props.boundary,
     arrowPadding: props.arrowPadding,
     anchor: props.anchor,
   })
@@ -151,6 +152,7 @@ function TooltipContent<Payload = unknown>(
     "sideOffset",
     "alignOffset",
     "collisionPadding",
+    "boundary",
     "arrowPadding",
     "anchor",
     "container"

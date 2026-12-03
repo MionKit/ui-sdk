@@ -159,6 +159,7 @@ const triggerMenuSlots = (
       sideOffset: "number",
       alignOffset: "number",
       collisionPadding: "number",
+      boundary: "value",
       arrowPadding: "number",
       container: "value",
       anchor: "string",
@@ -209,6 +210,7 @@ const triggerMenuSlots = (
           ),
         position: () =>
           placementOptions(internal.contentProps(key), { align: "start" }),
+        boundary: () => internal.contentProps(key).boundary,
         rendered: (listener) => onProps(part, listener),
         // Focus stays in the editor.
         initialFocus: () => undefined,

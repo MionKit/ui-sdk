@@ -336,6 +336,7 @@ const selectSlots = (slot: SlotFactory<SelectState, SelectApi>) => ({
       sideOffset: "number",
       alignOffset: "number",
       collisionPadding: "number",
+      boundary: "value",
       arrowPadding: "number",
       container: "value",
       anchor: "string",

@@ -1,0 +1,28 @@
+.cells {
+  display: flex;
+  gap: 16px;
+  padding-top: 200px;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 200px;
+  height: 240px;
+  border: 1px solid;
+}
+
+.grow {
+  height: 10px;
+  transition: height 50ms;
+}
+
+.grow.grown {
+  height: 20px;
+}
+
+.tail {
+  height: 200vh;
+}

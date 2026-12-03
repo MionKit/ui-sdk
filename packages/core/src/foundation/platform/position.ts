@@ -5,6 +5,7 @@ import {
   nameAnchor,
   unnameAnchor,
 } from "./anchoring"
+import { warn } from "#dev"
 import { shadowRootsAround, watchMoves, watchShadowRoots } from "./moves"
 import { opposite, physicalSide, type PhysicalSide, type Side } from "./sides"
 import { ahead, registerUninherited } from "./style"
@@ -67,6 +68,14 @@ type PositionProps = {
    * move. A controller's `open({ anchor })` wins for that open.
    */
   anchor?: Anchor | string | null
+  /**
+   * Keeps the popup inside this element instead of the viewport, like a demo's frame: it collides with its
+   * edges, and only scrolls, input and changes inside it move the popup, so many open popups in separate
+   * elements never wake each other. The popup stays out of the top layer and is placed from the element,
+   * so give the element a `position`, like `relative`, and render the popup inside it, with `container`
+   * if it would render elsewhere.
+   */
+  boundary?: Element | null
 }
 
 /**
@@ -141,10 +150,15 @@ type PositionOptions = {
   arrow?: HTMLElement | null | (() => HTMLElement | null | undefined)
   /** Space to keep between the arrow and the corners, in pixels. @defaultValue 6 */
   arrowPadding?: number
+  /**
+   * An element it stays inside instead of the viewport: it collides with its
+   * edges, and only moves inside it are watched. Read once, at the start.
+   */
+  boundary?: Element | null
 }
 
 type Placement = Required<
-  Omit<PositionOptions, "arrow" | "arrowPadding" | "side">
+  Omit<PositionOptions, "arrow" | "arrowPadding" | "side" | "boundary">
 > & { side: PhysicalSide }
 
 type Rect = { x: number; y: number; width: number; height: number }
@@ -420,6 +434,12 @@ function createWriter(el: HTMLElement) {
   }
 }
 
+// Copied out: spreading a DOMRect copies none of its getters.
+function boundaryBox(boundary: Element) {
+  const { x, y, width, height } = boundary.getBoundingClientRect()
+  return { x, y, width, height }
+}
+
 function visibleViewport() {
   const visual = window.visualViewport
   return {
@@ -462,8 +482,25 @@ function position(
     collisionPadding: Number(options.collisionPadding ?? 8),
   })
   registerUninherited(roomVariables)
+  // Out of the top layer and in the page, a bounded popup scrolls along with
+  // its anchor, so moves outside its boundary need no new placement.
+  const boundary = read().boundary
+  if (boundary && getComputedStyle(boundary).position === "static") {
+    warn(
+      "`boundary` needs a `position`, like `relative`, or an outer scroll leaves the popup behind.",
+      undefined,
+      boundary
+    )
+  }
+  if (boundary && !boundary.contains(el)) {
+    warn(
+      "`boundary` must hold the popup, or a scroll between them leaves it behind.",
+      undefined,
+      boundary
+    )
+  }
   Object.assign(el.style, {
-    position: "fixed",
+    position: boundary ? "absolute" : "fixed",
     inset: "auto",
     margin: "0",
     left: "0",
@@ -541,7 +578,7 @@ function position(
       unwatchRoots = watchShadowRoots(around)
     }
     unwatched = !node && "getBoundingClientRect" in anchor
-    const viewport = visibleViewport()
+    const viewport = boundary ? boundaryBox(boundary) : visibleViewport()
     if (
       anchoring &&
       (node !== anchoring.anchor || !fillsLayoutViewport(viewport))
@@ -550,7 +587,13 @@ function position(
     }
     if (!decided) {
       decided = true
-      if (node && shown && anchorable(node, shown, el, style, viewport)) {
+      // The browser collides with the viewport, never a boundary.
+      if (
+        !boundary &&
+        node &&
+        shown &&
+        anchorable(node, shown, el, style, viewport)
+      ) {
         anchoring = { anchor: node, name: nameAnchor(node) }
       } else {
         // A popup the browser placed last time keeps its anchor once closed.
@@ -577,15 +620,17 @@ function position(
     const arrowSize = arrow
       ? { width: arrow.offsetWidth, height: arrow.offsetHeight }
       : undefined
+    // Bounded, measured from the boundary, so a scroll that carries both is no move.
+    const from = boundary ? viewport : { x: 0, y: 0 }
     const key = [
-      a.x,
-      a.y,
+      a.x - from.x,
+      a.y - from.y,
       a.width,
       a.height,
       offsets.width,
       offsets.height,
-      viewport.x,
-      viewport.y,
+      viewport.x - from.x,
+      viewport.y - from.y,
       viewport.width,
       viewport.height,
       arrowSize?.width,
@@ -634,12 +679,12 @@ function position(
     // Once inside the anchor, it stays while nothing but its own size changes: a
     // popup that shrinks to fit is wider inside than beside, and would swap every frame.
     const surroundings = [
-      a.x,
-      a.y,
+      a.x - from.x,
+      a.y - from.y,
       a.width,
       a.height,
-      viewport.x,
-      viewport.y,
+      viewport.x - from.x,
+      viewport.y - from.y,
       viewport.width,
       viewport.height,
       ...Object.values(resolved),
@@ -774,7 +819,7 @@ function position(
     still = 0
     frame ||= requestAnimationFrame(loop)
   }
-  const unwatch = watchMoves(wake, el)
+  const unwatch = watchMoves(wake, el, boundary)
   // While asleep, a slow check catches what no event reports, like an anchor
   // moved by a Web Animations API animation or a style sheet edited from
   // code. A move it finds wakes the loop, which then follows every frame.

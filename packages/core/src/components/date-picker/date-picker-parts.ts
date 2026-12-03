@@ -282,6 +282,7 @@ const datePickerSlots = (slot: SlotFactory<State, DatePickerApi>) => ({
       sideOffset: "number",
       alignOffset: "number",
       collisionPadding: "number",
+      boundary: "value",
       arrowPadding: "number",
       container: "value",
       anchor: "string",
@@ -316,6 +317,7 @@ const datePickerSlots = (slot: SlotFactory<State, DatePickerApi>) => ({
           ),
         position: () =>
           placementOptions(internal.contentProps(), { align: "start" }),
+        boundary: () => internal.contentProps().boundary,
         rendered: (listener) => onProps(part, listener),
         initialFocus: internal.initialFocus,
       })

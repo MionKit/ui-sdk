@@ -315,6 +315,16 @@ bubble: slot({
 
 `data-side` and `data-align` report the final placement on both the popup and arrow. Use `--available-width` and `--available-height` to constrain the content, and `--transform-origin` for its animation origin. The returned cleanup also has a `place()` method to recalculate immediately.
 
+### Inside an Element
+
+Pass `boundary` to keep the popup inside an element instead of the viewport, like a demo's frame or one cell of a grid. It flips and shifts within that element's edges, stays out of the top layer, and only scrolls, input and changes inside the element move it. Popups bounded to separate elements never wake each other, so a page can hold many open at once. Give the element a `position`, like `relative`, and render the popup inside it, with `container` if it would render elsewhere.
+
+```ts
+const stop = position(anchor, popup, { side: "bottom", boundary: cell })
+```
+
+Every positioned popup takes it on its content part: `<SelectContent :boundary="cell">`.
+
 ### Position Options
 
 <TypeTable

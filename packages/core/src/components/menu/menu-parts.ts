@@ -378,6 +378,7 @@ const menuSlots = (slot: SlotFactory<MenuState, MenuApi>) => ({
       sideOffset: "number",
       alignOffset: "number",
       collisionPadding: "number",
+      boundary: "value",
       arrowPadding: "number",
       container: "value",
       anchor: "string",
@@ -460,6 +461,7 @@ const menuSlots = (slot: SlotFactory<MenuState, MenuApi>) => ({
       let firstItem: number | undefined
       return api.internal.presentation.bind(el, {
         anchor: () => api.anchor(el, props().anchor),
+        boundary: () => props().boundary,
         position: () => {
           const trigger = api.triggerElement()
           firstItem ??= parentMenu ? firstItemOffset(el) : 0

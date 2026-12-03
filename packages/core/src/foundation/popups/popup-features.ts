@@ -63,6 +63,7 @@ function placementOptions(
     sideOffset: props.sideOffset ?? defaults.sideOffset ?? 4,
     alignOffset: props.alignOffset ?? defaults.alignOffset ?? 0,
     collisionPadding: props.collisionPadding,
+    boundary: props.boundary,
     arrow,
     arrowPadding: props.arrowPadding,
   }

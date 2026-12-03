@@ -96,6 +96,7 @@ function listContentPart<
       sideOffset: "number",
       alignOffset: "number",
       collisionPadding: "number",
+      boundary: "value",
       arrowPadding: "number",
       container: "value",
       anchor: "string",
@@ -169,6 +170,7 @@ function bindListContent(
         : props
       return placementOptions(over, { align: "start" }, internal.arrowElement())
     },
+    boundary: () => internal.contentProps(key).boundary,
     rendered: (listener) => onProps(config.part, listener),
     // Focus stays in the field, unless a screen reader's tap moved it into
     // the list. An arrow key that opened the list highlights now.
