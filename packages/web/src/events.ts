@@ -2105,7 +2105,8 @@ declare global {
       | "arrowPadding"
       | "container"
       | "anchor"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-autocomplete-list": UiPartElement<typeof autocomplete, "list">
     "ui-autocomplete-item": UiPartElement<
@@ -2186,7 +2187,8 @@ declare global {
       | "arrowPadding"
       | "container"
       | "anchor"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-combobox-list": UiPartElement<typeof combobox, "list">
     "ui-combobox-item": UiPartElement<
@@ -2274,7 +2276,8 @@ declare global {
       | "container"
       | "anchor"
       | "finalFocus"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-date-picker-hint": UiPartElement<typeof datePicker, "hint">
     "ui-date-picker-clear": UiPartElement<typeof datePicker, "clear">
@@ -2380,7 +2383,8 @@ declare global {
       | "container"
       | "arrowPadding"
       | "anchor"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-hover-card-arrow": UiPartElement<typeof hoverCard, "arrow">
     "ui-input-clear": UiPartElement<typeof inputGroup, "clear">
@@ -2422,7 +2426,8 @@ declare global {
       | "anchor"
       | "container"
       | "finalFocus"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-menu-sub-content": UiPartElement<
       typeof menu,
@@ -2434,7 +2439,8 @@ declare global {
       | "collisionPadding"
       | "arrowPadding"
       | "anchor"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-menu-sub-trigger": UiPartElement<
       typeof menu,
@@ -2508,7 +2514,8 @@ declare global {
       | "arrowPadding"
       | "anchor"
       | "keepMounted"
-      | "hiddenUntilFound"
+      | "hiddenUntilFound",
+      "boundary"
     >
     "ui-navigation-menu-link": UiPartElement<
       typeof navigationMenu,
@@ -2529,7 +2536,8 @@ declare global {
       | "alignOffset"
       | "collisionPadding"
       | "arrowPadding"
-      | "anchor"
+      | "anchor",
+      "boundary"
     >
     "ui-navigation-menu-indicator": UiPartElement<
       typeof navigationMenu,
@@ -2608,7 +2616,8 @@ declare global {
       | "initialFocus"
       | "finalFocus"
       | "keepMounted"
-      | "inline"
+      | "inline",
+      "boundary"
     >
     "ui-popover-title": UiPartElement<typeof popover, "title">
     "ui-popover-description": UiPartElement<typeof popover, "description">
@@ -2668,7 +2677,8 @@ declare global {
       | "container"
       | "anchor"
       | "alignItemWithTrigger"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-select-list": UiPartElement<typeof select, "list">
     "ui-select-input": UiPartElement<typeof select, "input">
@@ -2789,7 +2799,8 @@ declare global {
       | "collisionPadding"
       | "container"
       | "arrowPadding"
-      | "anchor"
+      | "anchor",
+      "boundary"
     >
     "ui-tooltip-arrow": UiPartElement<typeof tooltip, "arrow">
     "ui-tooltip-shortcut": UiPartElement<typeof tooltip, "shortcut", "shortcut">
@@ -2831,7 +2842,8 @@ declare global {
       | "arrowPadding"
       | "container"
       | "anchor"
-      | "keepMounted"
+      | "keepMounted",
+      "boundary"
     >
     "ui-trigger-menu-list": UiPartElement<typeof triggerMenu, "list">
     // Its `itemselect` event fires on the trigger menu.

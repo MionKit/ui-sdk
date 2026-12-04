@@ -95,6 +95,7 @@ const popupSkips = {
     "Decided each time it opens, so an open one keeps how it presents.",
   container: "An element, which markup can't name.",
   "content.container": "An element, which markup can't name.",
+  "content.boundary": "An element, which markup can't name.",
   "content.anchor":
     "Names an element to place against, which markup can't follow.",
   "content.initialFocus": "Read when the popup opens and moves focus.",
@@ -928,6 +929,7 @@ const cases: Case[] = [
       ...popupSkips,
       parent: "A parent menu's controller, handed over like `controller`.",
       "viewport.container": "An element, which markup can't name.",
+      "viewport.boundary": "An element, which markup can't name.",
       "viewport.anchor":
         "Names an element to place against, which markup can't follow.",
       'value: "learn" to null':

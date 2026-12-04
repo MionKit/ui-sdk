@@ -1,8 +1,10 @@
-import { describe, expect, test } from "vitest"
+// @vitest-environment jsdom
+import { describe, expect, test, vi } from "vitest"
 import {
   arrowOffset,
   computePlacement,
   exactSize,
+  position,
   untransformed,
 } from "../src/foundation/platform/position"
 
@@ -370,5 +372,60 @@ describe("exact size", () => {
       height: 30,
       exact: { width: false, height: false },
     })
+  })
+})
+
+describe("placement inside a boundary", () => {
+  // A boundary, like a demo's frame, away from the viewport's corner.
+  const boundary = { x: 400, y: 300, width: 300, height: 300 }
+  const small = { width: 120, height: 100 }
+
+  test("flips above when the boundary has no room below", () => {
+    const result = computePlacement(
+      { x: 420, y: 520, width: 80, height: 30 },
+      small,
+      boundary,
+      options
+    )
+    expect(result).toMatchObject({ side: "top", y: 416 })
+  })
+
+  test("shifts back inside the boundary's start edge", () => {
+    const result = computePlacement(
+      { x: 380, y: 320, width: 40, height: 30 },
+      small,
+      boundary,
+      options
+    )
+    expect(result).toMatchObject({ side: "bottom", x: 408 })
+  })
+})
+
+describe("a boundary that can't hold the popup", () => {
+  function warningsFor(boundary: HTMLElement, el: HTMLElement) {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    position({ x: 0, y: 0 }, el, { boundary })()
+    const messages = warn.mock.calls.map(([message]) => String(message))
+    warn.mockRestore()
+    return messages
+  }
+
+  test("warns when it has no position, or the popup sits outside it", () => {
+    const boundary = document.body.appendChild(document.createElement("div"))
+    const el = document.body.appendChild(document.createElement("div"))
+    expect(warningsFor(boundary, el)).toEqual([
+      expect.stringContaining("`boundary` needs a `position`"),
+      expect.stringContaining("`boundary` must hold the popup"),
+    ])
+    boundary.remove()
+    el.remove()
+  })
+
+  test("stays quiet when it is positioned and holds the popup", () => {
+    const boundary = document.body.appendChild(document.createElement("div"))
+    boundary.style.position = "relative"
+    const el = boundary.appendChild(document.createElement("div"))
+    expect(warningsFor(boundary, el)).toEqual([])
+    boundary.remove()
   })
 })

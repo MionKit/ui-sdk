@@ -157,6 +157,8 @@ const components: Record<string, Component> = {
       itemShortcuts: "MenuOptions",
       // Only changes the words of the polite pending announcement. Button's pending examples show it.
       pendingAnnouncement: "MenuOptions",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "MenuContentProps",
     },
   },
   popover: {
@@ -201,6 +203,8 @@ const components: Record<string, Component> = {
       onPayloadChange: "TooltipOptions",
       // Every positioned content takes it. Popover's arrow example shows it.
       arrowPadding: "TooltipContentProps",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "TooltipContentProps",
     },
   },
   "hover-card": {
@@ -225,6 +229,8 @@ const components: Record<string, Component> = {
       keepMounted: "HoverCardContentProps",
       // Works as it does on every popup. Popover's examples show it.
       onOpenChangeComplete: "HoverCardOptions",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "HoverCardContentProps",
     },
   },
   "navigation-menu": {
@@ -256,6 +262,8 @@ const components: Record<string, Component> = {
       defaultValue: "NavigationMenuOptions",
       // Keeps closed panels in the server's HTML, which looks the same in an example. The page describes it.
       keepMounted: "NavigationMenuContentProps",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "NavigationMenuContentProps",
     },
   },
   dialog: {
@@ -391,6 +399,8 @@ const components: Record<string, Component> = {
       defaultQuery: "SelectOptions",
       // Select typeahead matches labels only. Keywords filter comboboxes.
       keywords: "ListItem",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "SelectContentProps",
     },
   },
   combobox: {
@@ -443,6 +453,8 @@ const components: Record<string, Component> = {
       keepQuery: "ComboboxOptions",
       // It works as every form control's does, which Slider's form example shows.
       form: "ComboboxOptions",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "ComboboxContentProps",
     },
   },
   command: {
@@ -508,6 +520,8 @@ const components: Record<string, Component> = {
       // The dismissal policy every popup shares. Popover's draft example shows it.
       dismissible: "AutocompleteOptions",
       onDismissAttempt: "AutocompleteOptions",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "AutocompleteContentProps",
     },
   },
   "trigger-menu": {
@@ -971,6 +985,8 @@ const components: Record<string, Component> = {
       endName: "DatePickerOptions",
       // It works as every form control's does, which Slider's form example shows.
       form: "DatePickerOptions",
+      // Every positioned content takes it. Popover's boundary example shows it.
+      boundary: "DatePickerContentProps",
     },
   },
   pagination: {

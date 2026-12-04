@@ -223,6 +223,14 @@
     box-shadow: inset 0 0 0 1px var(--line);
   }
 
+  /* The trigger sits in the frame's bottom corner, so the bounded popover flips and shifts inside it. */
+  :scope[data-example="popover/boundary"] [data-slot="popover-frame"] {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: var(--space-4);
+  }
+
   [data-slot="popover-corner"] {
     position: absolute;
     right: var(--space-4);

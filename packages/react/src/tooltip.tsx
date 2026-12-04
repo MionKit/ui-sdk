@@ -96,6 +96,7 @@ function TooltipContent<Payload = unknown>({
   sideOffset,
   alignOffset,
   collisionPadding,
+  boundary,
   arrowPadding,
   anchor,
   container,
@@ -108,6 +109,7 @@ function TooltipContent<Payload = unknown>({
     sideOffset,
     alignOffset,
     collisionPadding,
+    boundary,
     arrowPadding,
     anchor,
   }

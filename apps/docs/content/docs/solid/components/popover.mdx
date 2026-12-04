@@ -100,6 +100,19 @@ Set `dismissible` to false while there is unsaved work. Escape and outside press
   caption="Change the offsets and the padding, then open Delivery. The popover moves away from the trigger and along it."
 />
 
+## Inside an Element
+
+Pass an element as `boundary` to keep the popover inside it instead of the window, like a canvas, a card, or one cell of a grid. The popover flips and shifts within that element's edges, and `collisionPadding` keeps its space from them. Give the element a `position`, like `relative`, since the popover is placed from it.
+
+A bounded popover stays out of the browser's top layer, so render it inside the element, where popovers render by default. Only scrolling, input, and changes inside the element move it, so popovers bounded to separate elements don't wake each other and a page can keep many open at once.
+
+<ComponentExample
+  name="popover/boundary"
+  caption="Open Status. The frame has no room below the trigger or beside it, so the popover flips above it and shifts back inside."
+/>
+
+Every positioned popup takes the same `boundary` on its content part: Tooltip, HoverCard, Select, Combobox, Autocomplete, Menu, DatePicker, NavigationMenu, and TriggerMenu.
+
 ## Arrow
 
 `PopoverArrow` follows the side the popover actually uses, including after a flip, and gets the same `data-side`. `arrowPadding` keeps it away from the corners; `data-arrow-clamped` tells you when it can't point at the middle of the trigger. This example cancels dismissal when you press its side buttons, so the open arrow can move.

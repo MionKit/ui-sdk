@@ -408,6 +408,9 @@ type AttachConfig = {
   // Where the popup goes beside its anchor, read on every check. Needs the
   // popup's `position` option.
   position?: () => PositionOptions
+  // The element a placed popup stays in, read when it opens. Apart from
+  // `position`, which can measure the popup before it shows.
+  boundary?: () => Element | null | undefined
   // What to position against, read on every check. Defaults to the trigger.
   anchor?: () => Anchor | null | undefined
   // Hears each render of the popup's part, so a new side or offset applies
@@ -1038,8 +1041,15 @@ function createPopupLayer<
     }
   }
 
+  // Stays where it renders, out of the top layer: inline, or bounded to an
+  // element, which a popup above the whole page would escape.
+  const inPlace = (config: AttachConfig) =>
+    !!config.inline ||
+    !!(options.position && config.position && config.boundary?.())
+
   function attach(el: HTMLElement, config: AttachConfig) {
     const cleanups: (() => void)[] = []
+    const inline = inPlace(config)
     const trigger = options.trigger()
     const host = config.host?.() ?? el
     // Mounted open, like a dialog a menu item opens, focus returns to what
@@ -1059,13 +1069,13 @@ function createPopupLayer<
     // The backdrop goes into the top layer first, so it sits just below the popup.
     const backdrop = shown?.backdrop
     if (backdrop) {
-      const stop = showBackdrop(backdrop, config.inline)
+      const stop = showBackdrop(backdrop, inline)
       cleanups.push(() => {
         stop()
         hideBackdrop(backdrop)
       })
     }
-    if (!config.inline) {
+    if (!inline) {
       host.setAttribute("popover", "manual")
       try {
         host.showPopover()
@@ -1082,9 +1092,22 @@ function createPopupLayer<
       cleanups.push(placement, () => (place = checkPlacement = undefined))
       if (config.rendered) {
         cleanups.push(config.rendered(placement.follow))
+        // A boundary from a ref, like React's state or Svelte's `bind:this`,
+        // arrives a render after content mounted open.
+        const boundary = config.boundary?.()
+        let queued = false
+        cleanups.push(
+          config.rendered(() => {
+            if (!queued && config.boundary?.() !== boundary) {
+              queued = true
+              queueMicrotask(rebound)
+            }
+          })
+        )
       }
     }
-    if (!config.inline && !supportsTopLayer() && !host.style.zIndex) {
+    // Bounded, it stacks above the rest of its element, which the top layer would do.
+    if ((inline ? !config.inline : !supportsTopLayer()) && !host.style.zIndex) {
       host.style.zIndex = "2147483000"
     }
     cleanups.push(
@@ -1401,11 +1424,33 @@ function createPopupLayer<
       }
       // A framework can detach and reattach a live element, like React's
       // StrictMode. Hiding would send focus back to the trigger.
-      if (!store.get().mounted && !config.inline) {
+      if (!store.get().mounted && !inline) {
         try {
           host.hidePopover()
         } catch {}
       }
+    }
+  }
+
+  // Shown again on a new boundary: in place or in the top layer, placed in it.
+  function rebound() {
+    if (!bound || shown?.el !== bound.el) {
+      return
+    }
+    const { el, config } = bound
+    const host = config.host?.() ?? el
+    const active = activeElement()
+    shown.cleanup()
+    if (inPlace(config)) {
+      try {
+        host.hidePopover()
+      } catch {}
+      host.removeAttribute("popover")
+    }
+    shown.cleanup = attach(el, config)
+    // Hiding sends focus back to where it was before. Put it back.
+    if (active && active !== activeElement()) {
+      active.focus({ preventScroll: true })
     }
   }
 
@@ -1683,7 +1728,7 @@ function createPopupLayer<
       }
       const { el } = shown
       const host = bound?.config.host?.() ?? el
-      const inline = !!bound?.config.inline
+      const inline = !!bound && inPlace(bound.config)
       shown.backdrop = backdrop
       const stop = showBackdrop(backdrop, inline)
       const active = activeElement()

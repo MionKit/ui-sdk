@@ -42,6 +42,7 @@ const examples: Record<string, Example> = {
   draft: { trigger: /^Add Note$/ },
   placement: { trigger: /^Delivery$/ },
   offsets: { trigger: /^Delivery$/ },
+  boundary: { trigger: /^Status$/ },
   arrow: { trigger: /^Help$/ },
   anchor: {
     trigger: /^Search filters$/,

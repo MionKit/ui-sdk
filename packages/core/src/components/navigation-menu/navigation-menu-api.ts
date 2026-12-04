@@ -101,6 +101,7 @@ type PlacementProps = {
   alignOffset?: number
   collisionPadding?: number
   anchor?: Anchor | string | null
+  boundary?: Element | null
 }
 
 type CloseOptions = {
@@ -575,6 +576,7 @@ function navigationMenuApiBody(
           side: store.get().orientation === "vertical" ? "end" : "bottom",
           align: "start",
         }),
+      boundary: () => props().boundary,
     }
   }
 

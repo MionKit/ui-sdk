@@ -12,21 +12,20 @@
 // others, like a submenu anchored to the item that changed, and not the popup
 // itself: moving the highlight through a menu runs no positioning frames.
 
-const wakers = new Map<() => void, Element | undefined>()
-// What `unlisten` goes back to once the last popup closes. The old one keeps
-// its aborted signal, whose reason is an error whose stack keeps the closed
-// popup, its anchor and the page around them alive. It's made out here, since
-// a function made in the cleanup would share its scope and keep them too.
-const idle = () => {}
-let unlisten = idle
+// Popups bounded to separate elements listen apart, so they never wake each other.
+type Wakers = Map<() => void, Element | undefined>
+const scopes = new Map<
+  Document | Element,
+  { wakers: Wakers; stop: () => void }
+>()
 
-const wakeOutside = (event: Event) =>
+const wakeOutside = (wakers: Wakers) => (event: Event) =>
   wakers.forEach(
     (popup, wake) =>
       (event.target instanceof Node && popup?.contains(event.target)) || wake()
   )
 
-const wakeOnChanges = (records: MutationRecord[]) =>
+const wakeOnChanges = (wakers: Wakers) => (records: MutationRecord[]) =>
   wakers.forEach(
     (popup, wake) =>
       records.some(
@@ -36,17 +35,24 @@ const wakeOnChanges = (records: MutationRecord[]) =>
       ) && wake()
   )
 
-function listen() {
+// A shadow root's events can come from any scope's anchor, so they wake all.
+const wakeAllOutside = (event: Event) =>
+  scopes.forEach(({ wakers }) => wakeOutside(wakers)(event))
+const wakeAllOnChanges = (records: MutationRecord[]) =>
+  scopes.forEach(({ wakers }) => wakeOnChanges(wakers)(records))
+
+function listen(wakers: Wakers, boundary?: Element | null) {
   const listening = new AbortController()
   // The capture phase, so events that don't bubble count too: element
   // scrolls, and images loading, which never reach the window.
   const options = { capture: true, passive: true, signal: listening.signal }
+  const scope = boundary ?? document
   const targets = [
     // Pointer moves and focus can change layout through `:hover` and `:focus`
     // styles, and typing through fields that grow with their text. A
     // transition starts after its delay.
     [
-      document,
+      scope,
       [
         "scroll",
         "load",
@@ -58,25 +64,34 @@ function listen() {
       ],
     ],
     [window, ["resize"]],
-    // Pinch zoom moves the visual viewport without resizing the window.
-    [window.visualViewport, ["resize", "scroll"]],
+    // Pinch zoom moves the visual viewport without resizing the window. A
+    // bounded popup stays in its element, which pinch zoom doesn't move.
+    [boundary ? undefined : window.visualViewport, ["resize", "scroll"]],
     [document.fonts, ["loadingdone"]],
   ] as const
+  const wake = wakeOutside(wakers)
   for (const [target, types] of targets) {
     for (const type of types) {
-      target?.addEventListener(type, wakeOutside, options)
+      target?.addEventListener(type, wake, options)
     }
   }
-  const changes = new MutationObserver(wakeOnChanges)
-  changes.observe(document, {
+  const changes = new MutationObserver(wakeOnChanges(wakers))
+  changes.observe(scope, {
     subtree: true,
     childList: true,
     attributes: true,
     characterData: true,
   })
+  // A bounded popup collides with its element's edges, which move as it resizes.
+  let sizes: ResizeObserver | undefined
+  if (boundary && typeof ResizeObserver == "function") {
+    sizes = new ResizeObserver(() => wakers.forEach((_, wake) => wake()))
+    sizes.observe(boundary)
+  }
   return () => {
     listening.abort()
     changes.disconnect()
+    sizes?.disconnect()
   }
 }
 
@@ -88,9 +103,9 @@ function listenIn(root: Node) {
   const listening = new AbortController()
   const options = { capture: true, passive: true, signal: listening.signal }
   for (const type of ["scroll", "load", "transitionstart", "animationstart"]) {
-    root.addEventListener(type, wakeOutside, options)
+    root.addEventListener(type, wakeAllOutside, options)
   }
-  const changes = new MutationObserver(wakeOnChanges)
+  const changes = new MutationObserver(wakeAllOnChanges)
   changes.observe(root, {
     subtree: true,
     childList: true,
@@ -149,12 +164,22 @@ function watchShadowRoots(shadowRoots: Node[]) {
 /**
  * Calls `wake` whenever the page might have moved something, until the
  * returned cleanup runs: changes outside `popup`, and `popup` resizing. Every
- * open popup shares one set of listeners.
+ * open popup shares one set of listeners. With a `boundary`, only changes
+ * inside that element, and it resizing, count, and its popups share its own set.
  */
-function watchMoves(wake: () => void, popup?: Element) {
-  if (!wakers.size) {
-    unlisten = listen()
+function watchMoves(
+  wake: () => void,
+  popup?: Element,
+  boundary?: Element | null
+) {
+  const scope = boundary ?? document
+  let entry = scopes.get(scope)
+  if (!entry) {
+    const wakers: Wakers = new Map()
+    entry = { wakers, stop: listen(wakers, boundary) }
+    scopes.set(scope, entry)
   }
+  const { wakers, stop } = entry
   const sizes =
     typeof ResizeObserver == "function" ? new ResizeObserver(wake) : undefined
   if (popup) {
@@ -167,8 +192,8 @@ function watchMoves(wake: () => void, popup?: Element) {
     if (wakers.size) {
       return
     }
-    unlisten()
-    unlisten = idle
+    stop()
+    scopes.delete(scope)
   }
 }
 

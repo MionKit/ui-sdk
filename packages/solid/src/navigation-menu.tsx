@@ -145,6 +145,7 @@ function NavigationMenuContent(
     sideOffset: props.sideOffset,
     alignOffset: props.alignOffset,
     collisionPadding: props.collisionPadding,
+    boundary: props.boundary,
     arrowPadding: props.arrowPadding,
     anchor: props.anchor,
     keepMounted: props.keepMounted,
@@ -157,6 +158,7 @@ function NavigationMenuContent(
     "sideOffset",
     "alignOffset",
     "collisionPadding",
+    "boundary",
     "arrowPadding",
     "anchor",
     "keepMounted",
@@ -236,6 +238,7 @@ function NavigationMenuViewport(
     sideOffset: props.sideOffset,
     alignOffset: props.alignOffset,
     collisionPadding: props.collisionPadding,
+    boundary: props.boundary,
     arrowPadding: props.arrowPadding,
     anchor: props.anchor,
   })
@@ -246,6 +249,7 @@ function NavigationMenuViewport(
     "sideOffset",
     "alignOffset",
     "collisionPadding",
+    "boundary",
     "arrowPadding",
     "anchor",
     "container"
